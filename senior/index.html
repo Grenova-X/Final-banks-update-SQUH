@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Senior Clerkship Finals Question Bank</title><link data-h rel="manifest" href="manifest.webmanifest"><link data-h rel="apple-touch-icon" href="icon-180.png"><meta data-h name="apple-mobile-web-app-capable" content="yes"><meta data-h name="mobile-web-app-capable" content="yes"><meta data-h name="apple-mobile-web-app-title" content="Senior Finals"><meta data-h name="robots" content="noindex,nofollow,noarchive"><meta data-h name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#dfe3e8;color:#14202e;font:18px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:440px}img{display:block;width:96px;height:96px;border-radius:22px;margin:0 0 20px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}p{margin:0 0 16px}ol{margin:0 0 20px;padding:0 0 0 26px}li{margin:0 0 12px;padding-left:4px}
+button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:#1f3a5f;color:#fff;font:inherit;font-weight:600;cursor:pointer}button.q{background:none;color:#1f3a5f;text-decoration:underline;font-weight:400}.s{font-size:16px;color:#3f4c5c}
+progress{display:block;width:100%;height:12px;margin:0 0 12px;accent-color:#b84a26}[hidden]{display:none!important}
+@media (prefers-color-scheme:dark){body{background:#141b26;color:#e8edf3}.s{color:#b3bfcc}button{background:#a9c6ee;color:#10202f}button.q{color:#a9c6ee}}
+</style></head><body><main><img src="icon-192.png" alt="" width="96" height="96"><h1>Senior Clerkship Finals</h1>
+<div id="add" hidden><p>Put the bank on your Home Screen first. It then opens like an app, also without internet.</p><ol><li>Tap <b>Share</b> (the square with an arrow). If you do not see it, tap the three dots first.</li><li>Tap <b>Add to Home Screen</b>. You may need to scroll down.</li><li>Keep <b>Open as Web App</b> on, if you see it, and tap <b>Add</b>.</li><li>Open the new icon once while you have internet, and wait until the bank opens.</li></ol><p class="s">Answers you give here in the browser do not move to the icon, so start from the icon.</p><button class="q" id="here">Open it here instead</button></div>
+<div id="get" hidden><p id="m" role="status">Opening the bank…</p><progress id="b" max="100" value="0" hidden></progress><p class="s" id="n" hidden>The first time takes about 31 MB, so Wi-Fi is best. Keep this page open. After that it works without internet.</p><button id="again" hidden>Try again</button></div>
+<noscript><p>Please turn on JavaScript to open the bank.</p></noscript></main>
+<script>
+(function () { 'use strict';
+var K = 'sck-finals-bank-v1', C = '20d3a4e650151b806ad6a5a31b8e6f1587655c0a07800abffca161b1ce06c862', N = 5, U = new URL('./', location.href).href, $ = function (i) { return document.getElementById(i); }, L; try { L = window.localStorage; } catch (e) {}
+var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+var sw = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).catch(function () {}) : Promise.resolve();
+var sleep = function (t) { return new Promise(function (r) { setTimeout(r, t); }); };
+/* ChaCha20: first 16 bytes = counter and nonce */
+const open1 = (d, hex) => { const s = new Uint32Array(16), x = new Uint32Array(16), v = new DataView(d.buffer, d.byteOffset); s.set([0x61707865, 0x3320646e, 0x79622d32, 0x6b206574]); for (let i = 0; i < 8; i++) s[4 + i] = parseInt(hex.slice(i * 8, i * 8 + 8).match(/../g).reverse().join(''), 16); for (let i = 0; i < 4; i++) s[12 + i] = v.getUint32(i * 4, true);
+  const o = d.slice(16), y = new Uint8Array(x.buffer), q = (a, b, c, e) => { let t; x[a] += x[b]; t = x[e] ^ x[a]; x[e] = t << 16 | t >>> 16; x[c] += x[e]; t = x[b] ^ x[c]; x[b] = t << 12 | t >>> 20; x[a] += x[b]; t = x[e] ^ x[a]; x[e] = t << 8 | t >>> 24; x[c] += x[e]; t = x[b] ^ x[c]; x[b] = t << 7 | t >>> 25; };
+  for (let p = 0; p < o.length; p += 64) { x.set(s); for (let r = 0; r < 10; r++) { q(0, 4, 8, 12); q(1, 5, 9, 13); q(2, 6, 10, 14); q(3, 7, 11, 15); q(0, 5, 10, 15); q(1, 6, 11, 12); q(2, 7, 8, 13); q(3, 4, 9, 14); } for (let i = 0; i < 16; i++) x[i] += s[i]; for (let i = 0, n = Math.min(64, o.length - p); i < n; i++) o[p + i] ^= y[i]; s[12]++; } return o; };
+
+function db(w, f) { return new Promise(function (ok, no) { var q = indexedDB.open(K + '-update', 1); q.onupgradeneeded = function () { q.result.createObjectStore('f'); }; q.onerror = function () { no(q.error); }; q.onsuccess = function () { var t = q.result.transaction('f', w ? 'readwrite' : 'readonly'), g = f(t.objectStore('f')); t.oncomplete = function () { q.result.close(); ok(g.result); }; t.onabort = t.onerror = function () { q.result.close(); no(t.error); }; }; }); }
+async function load(u, on) { var r = await fetch(U + u, { cache: 'no-store' }); if (!r.ok) throw Error('net'); var rd = r.body.getReader(), c = []; for (;;) { var x = await rd.read(); if (x.done) break; c.push(x.value); on(x.value.length); } return new Uint8Array(await new Blob(c).arrayBuffer()); }
+async function go() { $('add').hidden = true; $('get').hidden = false; $('again').hidden = true; $('m').textContent = 'Opening the bank…';
+  try {
+    if (!window.DecompressionStream || !window.caches || !window.indexedDB) throw Error('old');
+    var box = await caches.open('bank'), have = [], all = 0, got = 0, i, rec = null, n = null;
+    for (i = 0; i < N; i++) have[i] = !!await box.match(U + 'p' + i + '.bin');
+    try { rec = await db(0, function (s) { return s.get('now'); }); } catch (e) {}
+    var tries = +(L && L.getItem(K + '-upd-try') || 0); if (rec && tries >= 3 && navigator.onLine !== false) rec = null;
+    if (!rec || have.includes(false)) {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      $('b').hidden = $('n').hidden = false; var size = [5623447, 5609895, 5632317, 5573011, 5594390]; n = rec ? null : await (await fetch(U + 's.json?' + Date.now(), { cache: 'no-store' })).json(); have.forEach(function (h, j) { if (!h) all += size[j]; }); if (n) all += n.size;
+      var on = function (l) { got += l; var p = Math.min(99, Math.floor(got / all * 100)); $('b').value = p; $('m').textContent = 'Getting the bank: ' + p + '%'; };
+      on(0);
+      for (i = 0; i < N; i++) if (!have[i]) { var d = await load('p' + i + '.bin', on); if (d.length !== size[i]) throw Error('net'); await box.put(U + 'p' + i + '.bin', new Response(new Blob([open1(d, C)]))); d = null; }
+      if (n) { var z = await load('s.bin?' + n.v, on); if (z.length !== n.size) throw Error('net'); rec = { v: n.v, b: open1(z, C) }; z = null; await db(1, function (s) { return s.put(rec, 'now'); }); tries = 0; }
+      $('m').textContent = 'Opening the bank…'; }
+    if (L) L.setItem(K + '-upd-try', tries + 1);
+    await Promise.race([sw, sleep(8000)]);
+    var o = JSON.parse(await new Response(new Blob([rec.b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()), P = window.PICS = {}, k;
+    for (i = 0; i < N; i++) { var f = await (await box.match(U + 'p' + i + '.bin')).blob(), h = new DataView(await f.slice(0, 4).arrayBuffer()).getUint32(0, true), I = JSON.parse(await f.slice(4, 4 + h).text()); for (k in I) P[k] = URL.createObjectURL(f.slice(4 + h + I[k][0], 4 + h + I[k][0] + I[k][1], 'image/jpeg')); }
+    for (k in o.pics) { var s = atob(o.pics[k]), u = new Uint8Array(s.length); for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); P[k] = URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); }
+    window.UPD = { v: rec.v, k: K, u: U, n: 's', c: C, w: o.new, on: 1, app: 1 };
+    var t = o.page, a = t.indexOf('<head>') + 6, e = t.lastIndexOf('</body>'); if (e < 0) e = t.length;
+    /* the page is the same as in the offline file; here it is already on the home screen, so its "One tap away" button and tip are left out */
+    t = t.slice(0, a) + HEAD + '<style>#hm{display:none!important}</style>' + t.slice(a, e) + '<script>try{PETS.O.t.home=1}catch(e){}<\/script>' + t.slice(e);
+    document.open(); document.write(t); document.close();
+  } catch (x) { $('again').hidden = false; $('b').hidden = true; $('m').textContent = x.message === 'old' ? 'This browser is too old for the bank. It needs iOS 16.4 or later, or an up-to-date browser.' : /Quota/.test(x.name) ? 'There is not enough free space on this device. The bank needs about 60 MB.' : navigator.onLine === false ? 'You are offline. The bank needs internet the first time.' : 'The download stopped. What you already have is kept. Please try again.'; } }
+var HEAD = [].map.call(document.querySelectorAll('[data-h]'), function (e) { return e.outerHTML; }).join('');
+$('again').onclick = go; $('here').onclick = function () { try { L.setItem(K + '-here', '1'); } catch (e) {} go(); };
+if (ios && !app && !(L && L.getItem(K + '-here'))) $('add').hidden = false; else go();
+})();
+</script></body></html>
